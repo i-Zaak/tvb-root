@@ -38,12 +38,6 @@ from tvb.simulator.lab import *
 
 class TestNbSim(BaseTestSim):
 
-    #def get_run_sim_chunked(self, print_source=False):
-    #    template = '<%include file="nb-montbrio.py.mako"/>'
-    #    content = dict(foo='bar')
-
-    #    return NbBackend().build_py_func(template, content, name='run_sim_tavg_chunked', print_source=print_source)
-
     def _random_network(self, N=300, density=0.1, low=5, high=250, speed=np.inf):
         weights = ss.random(N,N, density=density, format='lil')
         weights.setdiag(0)
@@ -119,6 +113,40 @@ class TestNbSim(BaseTestSim):
         (raw_t, raw_d), = sim.run(simulation_length=1)
 
         np.testing.assert_allclose(raw_d[0,:], pdq_d[0,:], rtol=1e-5)
+
+    def test_local_deterministic_spatial_hopf(self):
+        dt = 0.01
+        G = 0.
+        N=300
+
+        sim = simulator.Simulator(
+            model=models.SupHopf(
+                omega=np.random.uniform(
+                    models.SupHopf.omega.domain.lo,
+                    models.SupHopf.omega.domain.hi,
+                    size=N
+                ),
+                variables_of_interest=("x","y"),
+            ),
+            coupling=coupling.Linear(a=np.array([G])),
+            connectivity=self._random_network(N),
+            conduction_speed=np.inf,
+            monitors=[
+                monitors.Raw()
+            ],
+            integrator=integrators.HeunStochastic( # matching integrator
+                dt=dt, 
+                noise=noise.Additive(
+                    nsig=np.array([0.0, 0.0]),
+                    noise_seed=42
+                )
+            )
+        ).configure()
+
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, nstep=1)
+        (raw_t, raw_d), = sim.run(simulation_length=1)
+
+        np.testing.assert_allclose(raw_d[0,:], pdq_d[0,:], rtol=1e-4)
 
 
     def test_local_stochastic(self):

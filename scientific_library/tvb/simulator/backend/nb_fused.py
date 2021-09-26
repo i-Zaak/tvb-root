@@ -91,7 +91,9 @@ class NbBackend(MakoUtilMix):
         # integrators
         check_choices(sim.integrator, integrators.HeunStochastic)
         # models
-        check_choices(sim.model, models.MontbrioPazoRoxin)
+        check_choices(sim.model, (models.MontbrioPazoRoxin, models.SupHopf))
+        if list(sim.model.variables_of_interest) != list(sim.model.state_variables):
+            raise NotImplementedError("sim.model.variables_of_interest must contain all state variables")
         # coupling
         check_choices(sim.coupling, coupling.Linear)
         # surface

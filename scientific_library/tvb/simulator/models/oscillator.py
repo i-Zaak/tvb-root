@@ -548,6 +548,24 @@ class SupHopf(ModelNumbaDfun):
         doc="Quantities of supHopf available to monitor.")
 
     state_variables = ["x", "y"]
+
+    coupling_terms = Final(
+        label="Coupling terms",
+        default=["Coupling_Term_x", "Coupling_Term_y"]
+    )
+
+    state_variable_dfuns = Final(
+        label="Drift functions",
+        default={
+            "x": "(a - x*x - y*y) * x - omega * y + Coupling_Term_x",
+            "y": "(a - x*x - y*y) * y + omega * x + Coupling_Term_y"
+        }
+    )
+
+    parameter_names = List(
+        of=str,
+        label="List of parameters for this model",
+        default='a omega'.split())
     
     _nvar = 2                                           # number of state-variables
     cvar = numpy.array([0, 1], dtype=numpy.int32)       # coupling variables
