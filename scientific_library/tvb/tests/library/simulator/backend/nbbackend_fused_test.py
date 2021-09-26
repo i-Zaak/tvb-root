@@ -32,7 +32,7 @@ import numpy as np
 import scipy.sparse as ss
 
 from .backendtestbase import BaseTestSim
-from tvb.simulator.backend.nb_mpr import NbMPRBackend
+from tvb.simulator.backend.nb_fused import NbBackend
 from tvb.simulator.lab import *
 
 
@@ -42,7 +42,7 @@ class TestNbSim(BaseTestSim):
     #    template = '<%include file="nb-montbrio.py.mako"/>'
     #    content = dict(foo='bar')
 
-    #    return NbMPRBackend().build_py_func(template, content, name='run_sim_tavg_chunked', print_source=print_source)
+    #    return NbBackend().build_py_func(template, content, name='run_sim_tavg_chunked', print_source=print_source)
 
     def _random_network(self, N=300, density=0.1, low=5, high=250, speed=np.inf):
         weights = ss.random(N,N, density=density, format='lil')
@@ -82,7 +82,7 @@ class TestNbSim(BaseTestSim):
             )
         ).configure()
 
-        (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, nstep=1)
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, nstep=1)
         (raw_t, raw_d), = sim.run(simulation_length=1)
 
         np.testing.assert_allclose(raw_d[0,:], pdq_d[0,:], rtol=1e-5)
@@ -115,7 +115,7 @@ class TestNbSim(BaseTestSim):
             )
         ).configure()
 
-        (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, nstep=1)
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, nstep=1)
         (raw_t, raw_d), = sim.run(simulation_length=1)
 
         np.testing.assert_allclose(raw_d[0,:], pdq_d[0,:], rtol=1e-5)
@@ -156,7 +156,7 @@ class TestNbSim(BaseTestSim):
             )
         ).configure()
 
-        (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, nstep=200)
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, nstep=200)
 
         (raw_t, raw_d), = sim.run(simulation_length=1)
         (raw_t_det, raw_d_det), = sim_det.run(simulation_length=1)
@@ -207,7 +207,7 @@ class TestNbSim(BaseTestSim):
         ).configure()
 
         with numpy.errstate(all='ignore'):
-            (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, nstep=1, compatibility_mode=True)
+            (pdq_t, pdq_d), = NbBackend().run_sim(sim, nstep=1, compatibility_mode=True)
             r_pdq, V_pdq = pdq_d[0,:,:,0] 
 
             (raw_t, raw_d), = sim.run(simulation_length=1)
@@ -238,7 +238,7 @@ class TestNbSim(BaseTestSim):
             )
         ).configure()
 
-        (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, nstep=1, compatibility_mode=True)
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, nstep=1, compatibility_mode=True)
         r_pdq, V_pdq = pdq_d[0,:,:,0] 
 
         (raw_t, raw_d), = sim.run(simulation_length=1)
@@ -269,10 +269,10 @@ class TestNbSim(BaseTestSim):
             )
         ).configure()
 
-        (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, nstep=2000, chunksize=2000, compatibility_mode=True)
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, nstep=2000, chunksize=2000, compatibility_mode=True)
         r_pdq = pdq_d[:,0,:,0]
         V_pdq = pdq_d[:,1,:,0]
-        (pdq_chu_t, pdq_chu_d), = NbMPRBackend().run_sim(sim, nstep=2000, chunksize=500, compatibility_mode=True)
+        (pdq_chu_t, pdq_chu_d), = NbBackend().run_sim(sim, nstep=2000, chunksize=500, compatibility_mode=True)
         r_pdq_chu = pdq_d[:,0,:,0]
         V_pdq_chu = pdq_d[:,1,:,0]
 
@@ -362,7 +362,7 @@ class TestNbSim(BaseTestSim):
             simulation_length=simulation_length
         ).configure()
 
-        (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, simulation_length=simulation_length, compatibility_mode=True)
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, simulation_length=simulation_length, compatibility_mode=True)
         (raw_t, raw_d), = sim.run(simulation_length=simulation_length)
 
         np.testing.assert_allclose(raw_d, pdq_d, rtol=1e-4)
@@ -440,7 +440,7 @@ class TestNbSim(BaseTestSim):
         ).configure()
 
 
-        (pdq_t, pdq_d), = NbMPRBackend().run_sim(sim, simulation_length=simulation_length, compatibility_mode=True, chunksize=5000)
+        (pdq_t, pdq_d), = NbBackend().run_sim(sim, simulation_length=simulation_length, compatibility_mode=True, chunksize=5000)
 
         (tvb_t, tvb_d), = sim.run(simulation_length=simulation_length)
 

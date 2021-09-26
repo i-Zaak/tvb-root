@@ -45,7 +45,7 @@ from .templates import MakoUtilMix
 from tvb.simulator.lab import *
 
 
-class NbMPRBackend(MakoUtilMix):
+class NbBackend(MakoUtilMix):
 
     def build_py_func(self, template_source, content, name='kernel', print_source=False,
             modname=None):
@@ -125,7 +125,7 @@ class NbMPRBackend(MakoUtilMix):
         return (time, data),   
 
     def _run_sim_plain(self, sim, nstep=None, compatibility_mode=False):
-        template = '<%include file="nb-montbrio.py.mako"/>'
+        template = '<%include file="nb-fused.py.mako"/>'
         content = dict(
                 compatibility_mode=compatibility_mode, 
                 sim=sim
@@ -166,7 +166,7 @@ class NbMPRBackend(MakoUtilMix):
         return np.mean(ts.reshape(N,T//istep,istep),-1) # length of ts better be multiple of istep 
 
     def _run_sim_tavg_chunked(self, sim, nstep, chunksize, compatibility_mode=False):
-        template = '<%include file="nb-montbrio.py.mako"/>'
+        template = '<%include file="nb-fused.py.mako"/>'
         content = dict(sim=sim, compatibility_mode=compatibility_mode) 
         integrate = self.build_py_func(template, content, name='integrate', print_source=False)
         # chunksize in number of steps 
